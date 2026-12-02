@@ -66,14 +66,17 @@ handle_commands(<<_, Rest/binary>>) ->
     handle_commands(Rest).
 
 chaos() ->
-    Bs = boids(),
-    Victim = lists:nth(rand:uniform(length(Bs)), Bs),
-    io:format("chaos: killing boid ~p~n", [Victim]),
-    exit(Victim, kill).
+    case boids() of
+        [] -> ok;
+        Bs ->
+            Victim = lists:nth(rand:uniform(length(Bs)), Bs),
+            io:format("chaos: killing boid ~p~n", [Victim]),
+            exit(Victim, kill)
+    end.
 
 %%--------------------------------------------------------------------
 boids() ->
-    [Pid || {_, Pid, _, _} <- supervisor:which_children(boid_sup)].
+    [Pid || {_, Pid, _, _} <- supervisor:which_children(boid_sup), is_pid(Pid)].
 
 snapshot() ->
     %% A boid can die between which_children/1 and the call — that is
